@@ -78,6 +78,16 @@ impl ItaServer {
             builder = builder.sort(sort);
         }
 
+        if let Some(routing) = params.routing_codes.as_deref() {
+            Self::require_non_empty(routing, "routing_codes")?;
+            builder = builder.route_language(routing);
+        }
+
+        if let Some(extension) = params.extension_codes.as_deref() {
+            Self::require_non_empty(extension, "extension_codes")?;
+            builder = builder.command_line(extension);
+        }
+
         let request = builder.build();
 
         #[cfg(debug_assertions)]
@@ -343,6 +353,10 @@ pub struct SearchFlightsParams {
     pub max_stops: Option<u32>,
     #[schemars(description = "Sort order.")]
     pub sort: Option<String>,
+    #[schemars(description = "Routing codes (e.g. \"N\" nonstop, \"C:AA+\" American only, \"X:ORD\" via Chicago).")]
+    pub routing_codes: Option<String>,
+    #[schemars(description = "Extension codes (e.g. \"MAXSTOPS 2\", \"MAXDUR 6:45\", \"-CODESHARE\").")]
+    pub extension_codes: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
